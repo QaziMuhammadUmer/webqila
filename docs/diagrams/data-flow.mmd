@@ -1,0 +1,14 @@
+flowchart TD
+    U["Authorized Security Analyst"] --> A["1. Register Application & Scope<br/>(applications, authorized_targets)"]
+    A --> B["2. Launch Scan Job<br/>(scan_jobs, scan_module_runs)"]
+    B --> C["3a. WebQila Discovery & Tests<br/>(web_pages, endpoints, parameters, test_executions)"]
+    B --> D["3b. DOMTrace Discovery & AST/Dep Analysis<br/>(js_assets, js_asset_endpoints, dependencies, dependency_advisories)"]
+    C --> E["4. Canonical Normalization & Fingerprinting<br/>(SHA-256 fingerprint per app)"]
+    D --> E
+    E --> F["5. Deduplication & Provenance Linking<br/>(findings, finding_occurrences)"]
+    F --> G["6. Cross-Layer Correlation & Evidence<br/>(finding_endpoints, finding_js_assets, finding_evidence, finding_relationships)"]
+    G --> H["7. Transparent Severity & Risk Scoring"]
+    H --> I["8. SQL Analytics & Dashboard Reports<br/>(15 SQL Views / Report Queries)"]
+    H --> J["9. Remediation Task Lifecycle<br/>(remediation_tasks)"]
+    J --> K["10. Targeted Retest Execution<br/>(retest_results -> updates findings status)"]
+    K --> L["11. Immutable Audit Trail<br/>(audit_logs)"]

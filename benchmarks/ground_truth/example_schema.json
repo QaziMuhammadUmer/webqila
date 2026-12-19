@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "description": "Template ground-truth manifest for scoring WebQila, OWASP ZAP, and ProjectDiscovery Nuclei against an authorized local training target (e.g., OWASP Juice Shop, WebGoat, crAPI). Do NOT commit fabricated results.",
+  "target": {
+    "name": "REPLACE_WITH_AUTHORIZED_TARGET",
+    "base_url": "http://127.0.0.1:3000",
+    "authorization_note": "Must run strictly against a locally hosted or explicitly authorized training environment."
+  },
+  "expected_findings": [
+    {
+      "id": "GT-001",
+      "cwe": "CWE-693",
+      "path_contains": "/",
+      "description": "Missing recommended HTTP security response headers (CSP, HSTS, X-Content-Type-Options, X-Frame-Options)."
+    },
+    {
+      "id": "GT-002",
+      "cwe": "CWE-942",
+      "path_contains": "/",
+      "description": "Permissive CORS configuration reflecting Origin or wildcard with credentials."
+    }
+  ]
+}

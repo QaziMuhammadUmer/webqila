@@ -1,0 +1,168 @@
+erDiagram
+  organizations ||--o{ organization_memberships : "has"
+  user_roles ||--o{ organization_memberships : "assigns"
+  users ||--o{ organization_memberships : "joins"
+  organizations ||--o{ targets : "owns"
+  users ||--o{ targets : "owns_target"
+  users ||--o{ targets : "authorizes_target"
+  targets ||--o{ scans : "scanned_by"
+  users ||--o{ scans : "triggers"
+  targets ||--o{ endpoints : "exposes"
+  scans ||--o{ endpoints : "discovers"
+  scans ||--o{ test_executions : "runs"
+  scan_tests ||--o{ test_executions : "defines"
+  endpoints ||--o{ test_executions : "tested_at"
+  targets ||--o{ vulnerabilities : "contains"
+  scan_tests ||--o{ vulnerabilities : "detected_by"
+  endpoints ||--o{ vulnerabilities : "located_at"
+  scans ||--o{ vulnerabilities : "found_in"
+  vulnerabilities ||--o{ evidence : "backed_by"
+  vulnerabilities ||--o{ remediation_tasks : "tracked_by"
+  users ||--o{ remediation_tasks : "assigned_to"
+  organizations ||--o{ audit_logs : "scopes"
+  users ||--o{ audit_logs : "performs"
+  users ||--o{ system_settings : "updates"
+
+  organizations {
+    bigint_u organization_id PK
+    varchar organization_name
+    varchar slug UK
+    varchar contact_email
+    tinyint is_active
+    datetime created_at
+  }
+  user_roles {
+    bigint_u role_id PK
+    varchar role_code UK
+    varchar role_name
+    tinyint can_manage_org
+    tinyint can_authorize_targets
+    tinyint can_launch_scans
+    tinyint can_manage_vulns
+    tinyint can_view_audit_logs
+  }
+  users {
+    bigint_u user_id PK
+    varchar email UK
+    varchar full_name
+    varchar password_hash
+    tinyint is_active
+    varchar account_status "ACTIVE|SUSPENDED|DEACTIVATED"
+    tinyint is_platform_admin
+    datetime last_login_at
+    datetime created_at
+  }
+  organization_memberships {
+    bigint_u membership_id PK
+    bigint_u organization_id FK
+    bigint_u user_id FK
+    bigint_u role_id FK
+    varchar membership_status
+  }
+  targets {
+    bigint_u target_id PK
+    bigint_u organization_id FK
+    bigint_u owner_user_id FK
+    bigint_u authorized_by_user_id FK
+    varchar target_name
+    varchar base_url
+    varchar normalized_host
+    smallint_u port
+    varchar protocol
+    varchar environment
+    varchar scope_pattern
+    varchar authorization_status
+    tinyint allow_private_ip
+    smallint_u max_requests_per_sec
+  }
+  scans {
+    bigint_u scan_id PK
+    bigint_u target_id FK
+    bigint_u triggered_by_user_id FK
+    varchar scan_profile
+    json enabled_checks
+    varchar scan_status
+    tinyint_u progress_percent
+    int_u max_pages
+    int_u endpoints_discovered
+    int_u vulns_found
+    tinyint is_demo_result
+  }
+  endpoints {
+    bigint_u endpoint_id PK
+    bigint_u target_id FK
+    bigint_u last_scan_id FK
+    varchar http_method
+    varchar normalized_path
+    varchar full_url
+    char64 endpoint_hash UK
+    smallint_u last_http_status
+    varchar content_type
+  }
+  scan_tests {
+    bigint_u test_id PK
+    varchar detector_code UK
+    varchar category
+    varchar test_name
+    varchar default_severity
+    tinyint is_enabled
+    text remediation_template
+  }
+  test_executions {
+    bigint_u execution_id PK
+    bigint_u scan_id FK
+    bigint_u test_id FK
+    bigint_u endpoint_id FK
+    varchar execution_status
+    int_u duration_ms
+    varchar error_detail
+  }
+  vulnerabilities {
+    bigint_u vulnerability_id PK
+    bigint_u target_id FK
+    bigint_u test_id FK
+    bigint_u endpoint_id FK
+    bigint_u last_scan_id FK
+    char64 fingerprint UK
+    varchar title
+    varchar severity
+    decimal confidence_score
+    varchar status
+    int_u occurrence_count
+  }
+  evidence {
+    bigint_u evidence_id PK
+    bigint_u vulnerability_id FK
+    varchar evidence_type
+    varchar title
+    mediumtext content_sanitized
+    char64 content_hash
+  }
+  remediation_tasks {
+    bigint_u task_id PK
+    bigint_u vulnerability_id FK
+    bigint_u assigned_to_user_id FK
+    bigint_u created_by_user_id FK
+    varchar title
+    varchar priority
+    varchar task_status
+    date due_date
+  }
+  audit_logs {
+    bigint_u audit_log_id PK
+    bigint_u organization_id FK
+    bigint_u actor_user_id FK
+    varchar action_type
+    varchar entity_type
+    bigint_u entity_id
+    varchar outcome
+    varchar source_ip
+    json details_json
+  }
+  system_settings {
+    varchar setting_key PK
+    json setting_value
+    varchar description
+    bigint_u updated_by_user_id FK
+    datetime updated_at
+  }

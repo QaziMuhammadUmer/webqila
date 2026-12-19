@@ -1,0 +1,123 @@
+erDiagram
+    applications {
+        BIGINT_UNSIGNED application_id PK
+    }
+
+    scan_jobs {
+        BIGINT_UNSIGNED scan_id PK
+    }
+
+    web_pages {
+        BIGINT_UNSIGNED page_id PK
+        BIGINT_UNSIGNED application_id FK "UK1"
+        BIGINT_UNSIGNED discovered_in_scan_id FK "nullable"
+        BIGINT_UNSIGNED last_seen_scan_id FK "nullable"
+        VARCHAR_1024 url
+        CHAR_64 url_hash "UK1"
+        VARCHAR_255 page_title
+        SMALLINT_UNSIGNED http_status
+        VARCHAR_120 content_type
+        SMALLINT_UNSIGNED crawl_depth
+        VARCHAR_30 discovery_source
+        TINYINT_1 has_forms
+    }
+
+    endpoints {
+        BIGINT_UNSIGNED endpoint_id PK
+        BIGINT_UNSIGNED application_id FK "UK1"
+        BIGINT_UNSIGNED page_id FK "nullable"
+        BIGINT_UNSIGNED discovered_in_scan_id FK "nullable"
+        BIGINT_UNSIGNED last_seen_scan_id FK "nullable"
+        VARCHAR_10 http_method
+        VARCHAR_512 normalized_path
+        VARCHAR_1024 full_url
+        CHAR_64 endpoint_hash "UK1"
+        VARCHAR_25 endpoint_type
+        TINYINT_1 auth_required
+        SMALLINT_UNSIGNED last_http_status
+        VARCHAR_30 discovery_source
+    }
+
+    parameters {
+        BIGINT_UNSIGNED parameter_id PK
+        BIGINT_UNSIGNED endpoint_id FK "UK1"
+        VARCHAR_150 param_name "UK1"
+        VARCHAR_20 param_location "UK1"
+        VARCHAR_25 inferred_data_type
+        TINYINT_1 is_sensitive
+        TINYINT_1 is_required
+        VARCHAR_255 sample_value_redacted
+    }
+
+    js_assets {
+        BIGINT_UNSIGNED js_asset_id PK
+        BIGINT_UNSIGNED application_id FK "UK1"
+        BIGINT_UNSIGNED page_id FK "nullable"
+        BIGINT_UNSIGNED discovered_in_scan_id FK "nullable"
+        BIGINT_UNSIGNED last_seen_scan_id FK "nullable"
+        VARCHAR_1024 asset_url
+        CHAR_64 url_hash "UK1"
+        VARCHAR_25 asset_kind
+        TINYINT_1 is_third_party
+        TINYINT_1 has_source_map
+        CHAR_64 sha256_digest
+        VARCHAR_20 ast_parse_status
+    }
+
+    js_asset_endpoints {
+        BIGINT_UNSIGNED js_endpoint_ref_id PK
+        BIGINT_UNSIGNED js_asset_id FK "UK1"
+        BIGINT_UNSIGNED endpoint_id FK "UK1"
+        BIGINT_UNSIGNED scan_id FK "nullable"
+        VARCHAR_25 reference_type "UK1"
+        INT_UNSIGNED source_line
+        INT_UNSIGNED source_column
+        DECIMAL_5_2 confidence_score
+        VARCHAR_512 evidence_snippet
+    }
+
+    dependencies {
+        BIGINT_UNSIGNED dependency_id PK
+        BIGINT_UNSIGNED js_asset_id FK "UK1"
+        VARCHAR_30 ecosystem "UK1"
+        VARCHAR_180 package_name "UK1"
+        VARCHAR_80 detected_version "UK1"
+        VARCHAR_30 manifest_source
+        TINYINT_1 is_direct
+    }
+
+    vulnerability_advisories {
+        BIGINT_UNSIGNED advisory_id PK
+        VARCHAR_80 external_advisory_code UK
+        VARCHAR_30 ecosystem
+        VARCHAR_180 package_name
+        VARCHAR_50 advisory_source
+        VARCHAR_150 affected_version_range
+        VARCHAR_80 remediation_version
+        VARCHAR_15 severity
+        DECIMAL_3_1 cvss_base_score
+    }
+
+    dependency_advisories {
+        BIGINT_UNSIGNED dependency_id PK, FK
+        BIGINT_UNSIGNED advisory_id PK, FK
+        DECIMAL_5_2 match_confidence
+        VARCHAR_40 match_method
+        DATETIME_6 matched_at
+    }
+
+    applications ||--o{ web_pages : "contains"
+    applications ||--o{ endpoints : "exposes"
+    applications ||--o{ js_assets : "serves"
+    web_pages |o--o{ endpoints : "hosts"
+    web_pages |o--o{ js_assets : "loads"
+    scan_jobs |o--o{ web_pages : "discovers"
+    scan_jobs |o--o{ endpoints : "discovers"
+    scan_jobs |o--o{ js_assets : "discovers"
+    endpoints ||--o{ parameters : "accepts"
+    js_assets ||--o{ js_asset_endpoints : "references"
+    endpoints ||--o{ js_asset_endpoints : "referenced_by"
+    scan_jobs |o--o{ js_asset_endpoints : "observes"
+    js_assets ||--o{ dependencies : "declares"
+    dependencies ||--o{ dependency_advisories : "matches"
+    vulnerability_advisories ||--o{ dependency_advisories : "describes"

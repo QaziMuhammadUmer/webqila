@@ -1,0 +1,47 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+coverage/
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local databases, logs & runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+uploads/
+tmp/
+*.tmp
+*.bak
+
+# Certificates & private keys
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Environment secrets (keep .env*.example templates committed)
+.env
+*.env
+.env*
+!.env.example
+!.env.frontend.example
+!backend/.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/settings.json

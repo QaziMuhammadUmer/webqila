@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webqila"
+version = "1.0.0"
+description = "WebQila — Your Website. Your Fortress. Your Protection. Web Application Security Assessment Platform."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+keywords = ["cybersecurity", "web-security", "dast", "owasp", "fastapi", "webqila"]
+
+[project.scripts]
+webqila-create-admin = "backend.app.db.create_admin:main"
+
+[tool.setuptools.packages.find]
+include = ["backend*", "scanners*"]

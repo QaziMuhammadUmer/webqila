@@ -1,0 +1,25 @@
+[Unit]
+Description=WebQila FastAPI Backend & Scanner Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=webqila
+Group=webqila
+WorkingDirectory=/opt/webqila
+EnvironmentFile=/etc/webqila/webqila.env
+ExecStart=/opt/webqila/venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 2
+Restart=on-failure
+RestartSec=5
+
+# Resource & Security Hardening
+MemoryMax=4G
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/webqila /tmp
+
+[Install]
+WantedBy=multi-user.target

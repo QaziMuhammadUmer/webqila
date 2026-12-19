@@ -1,0 +1,76 @@
+erDiagram
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERSHIPS : "enrolls"
+    USERS ||--o{ ORGANIZATION_MEMBERSHIPS : "holds"
+    USER_ROLES ||--o{ ORGANIZATION_MEMBERSHIPS : "grants"
+    USERS |o--o{ ORGANIZATION_MEMBERSHIPS : "invites"
+
+    ORGANIZATIONS ||--o{ APPLICATIONS : "owns"
+    USERS |o--o{ APPLICATIONS : "registers"
+    APPLICATIONS ||--o{ AUTHORIZED_TARGETS : "scopes"
+    USERS ||--o{ AUTHORIZED_TARGETS : "authorizes"
+
+    APPLICATIONS ||--o{ SCAN_JOBS : "assessed_by"
+    AUTHORIZED_TARGETS ||--o{ SCAN_JOBS : "targeted_by"
+    USERS ||--o{ SCAN_JOBS : "triggers"
+    SCAN_JOBS ||--|{ SCAN_MODULE_RUNS : "executes"
+
+    APPLICATIONS ||--o{ WEB_PAGES : "contains"
+    APPLICATIONS ||--o{ ENDPOINTS : "exposes"
+    WEB_PAGES |o--o{ ENDPOINTS : "hosts"
+    ENDPOINTS ||--o{ PARAMETERS : "accepts"
+
+    APPLICATIONS ||--o{ JS_ASSETS : "serves"
+    WEB_PAGES |o--o{ JS_ASSETS : "loads"
+    JS_ASSETS ||--o{ JS_ASSET_ENDPOINTS : "references"
+    ENDPOINTS ||--o{ JS_ASSET_ENDPOINTS : "referenced_by"
+
+    JS_ASSETS ||--o{ DEPENDENCIES : "declares"
+    DEPENDENCIES ||--o{ DEPENDENCY_ADVISORIES : "matches"
+    VULNERABILITY_ADVISORIES ||--o{ DEPENDENCY_ADVISORIES : "describes"
+
+    SCAN_JOBS |o--o{ WEB_PAGES : "discovers_or_sees"
+    SCAN_JOBS |o--o{ ENDPOINTS : "discovers_or_sees"
+    SCAN_JOBS |o--o{ JS_ASSETS : "discovers_or_sees"
+    SCAN_JOBS |o--o{ JS_ASSET_ENDPOINTS : "observes"
+
+    TEST_CASES ||--o{ TEST_EXECUTIONS : "instantiated_as"
+    SCAN_MODULE_RUNS ||--o{ TEST_EXECUTIONS : "runs"
+    ENDPOINTS |o--o{ TEST_EXECUTIONS : "probed_by"
+    JS_ASSETS |o--o{ TEST_EXECUTIONS : "analyzed_by"
+    PARAMETERS |o--o{ TEST_EXECUTIONS : "fuzzed_by"
+    DEPENDENCIES |o--o{ TEST_EXECUTIONS : "audited_by"
+
+    APPLICATIONS ||--o{ FINDINGS : "exhibits"
+    TEST_CASES ||--o{ FINDINGS : "classifies"
+    SCAN_MODULE_RUNS |o--o{ FINDINGS : "first_attributed_to"
+
+    FINDINGS ||--|{ FINDING_OCCURRENCES : "proven_by"
+    TEST_EXECUTIONS ||--o{ FINDING_OCCURRENCES : "emits"
+    SCAN_MODULE_RUNS ||--o{ FINDING_OCCURRENCES : "records"
+
+    FINDINGS ||--o{ FINDING_ENDPOINTS : "affects"
+    ENDPOINTS ||--o{ FINDING_ENDPOINTS : "implicated_in"
+    PARAMETERS |o--o{ FINDING_ENDPOINTS : "vector_for"
+
+    FINDINGS ||--o{ FINDING_JS_ASSETS : "located_in"
+    JS_ASSETS ||--o{ FINDING_JS_ASSETS : "implicated_in"
+
+    FINDINGS ||--o{ FINDING_EVIDENCE : "supported_by"
+    TEST_EXECUTIONS |o--o{ FINDING_EVIDENCE : "captures"
+
+    FINDINGS ||--o{ FINDING_RELATIONSHIPS : "source_of"
+    FINDINGS ||--o{ FINDING_RELATIONSHIPS : "target_of"
+    SCAN_JOBS |o--o{ FINDING_RELATIONSHIPS : "correlates"
+
+    FINDINGS ||--o{ REMEDIATION_TASKS : "tracked_by"
+    USERS |o--o{ REMEDIATION_TASKS : "assigned_to"
+    USERS ||--o{ REMEDIATION_TASKS : "created_by"
+
+    FINDINGS ||--o{ RETEST_RESULTS : "verified_by"
+    REMEDIATION_TASKS |o--o{ RETEST_RESULTS : "triggers"
+    SCAN_JOBS ||--o{ RETEST_RESULTS : "executes"
+    TEST_EXECUTIONS |o--o{ RETEST_RESULTS : "evidences"
+    USERS ||--o{ RETEST_RESULTS : "requests"
+
+    ORGANIZATIONS |o--o{ AUDIT_LOGS : "scopes"
+    USERS |o--o{ AUDIT_LOGS : "performs"

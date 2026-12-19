@@ -1,0 +1,112 @@
+erDiagram
+    scan_module_runs {
+        BIGINT_UNSIGNED module_run_id PK
+    }
+
+    test_cases {
+        BIGINT_UNSIGNED test_case_id PK
+        VARCHAR_80 detector_code UK
+        VARCHAR_25 scanner_engine
+        VARCHAR_80 vulnerability_category
+        VARCHAR_20 cwe_id
+        VARCHAR_60 owasp_category
+        VARCHAR_180 test_name
+        VARCHAR_15 default_severity
+        TINYINT_1 is_active_probe
+        TINYINT_1 is_enabled
+    }
+
+    test_executions {
+        BIGINT_UNSIGNED test_execution_id PK
+        BIGINT_UNSIGNED module_run_id FK
+        BIGINT_UNSIGNED test_case_id FK
+        BIGINT_UNSIGNED endpoint_id FK "nullable"
+        BIGINT_UNSIGNED js_asset_id FK "nullable"
+        BIGINT_UNSIGNED parameter_id FK "nullable"
+        BIGINT_UNSIGNED dependency_id FK "nullable"
+        VARCHAR_20 execution_status
+        DATETIME_6 executed_at
+        INT_UNSIGNED duration_ms
+    }
+
+    findings {
+        BIGINT_UNSIGNED finding_id PK
+        BIGINT_UNSIGNED application_id FK "UK1"
+        BIGINT_UNSIGNED test_case_id FK
+        BIGINT_UNSIGNED primary_module_run_id FK "nullable"
+        CHAR_64 fingerprint "UK1"
+        VARCHAR_255 title
+        VARCHAR_15 severity
+        VARCHAR_15 confidence
+        DECIMAL_5_2 confidence_score
+        DECIMAL_5_2 risk_score
+        VARCHAR_25 finding_status
+        DATETIME_6 first_detected_at
+        DATETIME_6 last_detected_at
+        DATETIME_6 resolved_at
+    }
+
+    finding_occurrences {
+        BIGINT_UNSIGNED occurrence_id PK
+        BIGINT_UNSIGNED finding_id FK "UK1"
+        BIGINT_UNSIGNED test_execution_id FK "UK1"
+        BIGINT_UNSIGNED module_run_id FK
+        TINYINT_1 is_duplicate
+        VARCHAR_15 raw_severity
+        DECIMAL_5_2 raw_confidence_score
+        DATETIME_6 detected_at
+    }
+
+    finding_endpoints {
+        BIGINT_UNSIGNED finding_id PK, FK
+        BIGINT_UNSIGNED endpoint_id PK, FK
+        BIGINT_UNSIGNED parameter_id FK "nullable"
+        VARCHAR_25 impact_role
+    }
+
+    finding_js_assets {
+        BIGINT_UNSIGNED finding_id PK, FK
+        BIGINT_UNSIGNED js_asset_id PK, FK
+        VARCHAR_120 source_location
+        VARCHAR_120 sink_location
+        VARCHAR_180 function_context
+        VARCHAR_25 impact_role
+    }
+
+    finding_evidence {
+        BIGINT_UNSIGNED evidence_id PK
+        BIGINT_UNSIGNED finding_id FK
+        BIGINT_UNSIGNED test_execution_id FK "nullable"
+        VARCHAR_30 evidence_type
+        VARCHAR_180 title
+        MEDIUMTEXT content_sanitized
+        CHAR_64 content_hash
+        VARCHAR_512 file_location
+        INT_UNSIGNED line_number
+        JSON metadata_json
+    }
+
+    finding_relationships {
+        BIGINT_UNSIGNED relationship_id PK
+        BIGINT_UNSIGNED source_finding_id FK "UK1 TRG_NO_SELF"
+        BIGINT_UNSIGNED target_finding_id FK "UK1"
+        VARCHAR_35 relationship_type "UK1"
+        DECIMAL_5_2 confidence_score
+        VARCHAR_80 correlation_rule
+        TEXT rationale
+        BIGINT_UNSIGNED created_in_scan_id FK "nullable"
+    }
+
+    scan_module_runs ||--o{ test_executions : "runs"
+    test_cases ||--o{ test_executions : "defines"
+    test_cases ||--o{ findings : "classifies"
+    scan_module_runs |o--o{ findings : "first_run"
+    findings ||--|{ finding_occurrences : "proven_by"
+    test_executions ||--o{ finding_occurrences : "emits"
+    scan_module_runs ||--o{ finding_occurrences : "records"
+    findings ||--o{ finding_endpoints : "affects_ep"
+    findings ||--o{ finding_js_assets : "affects_js"
+    findings ||--o{ finding_evidence : "evidenced_by"
+    test_executions |o--o{ finding_evidence : "captures"
+    findings ||--o{ finding_relationships : "source_of"
+    findings ||--o{ finding_relationships : "target_of"

@@ -1,0 +1,68 @@
+erDiagram
+    organizations {
+        BIGINT_UNSIGNED organization_id PK
+        VARCHAR_150 organization_name
+        VARCHAR_100 slug UK
+        VARCHAR_100 industry
+        VARCHAR_255 contact_email
+        TINYINT_1 is_active
+        DATETIME_6 created_at
+        DATETIME_6 updated_at
+    }
+
+    user_roles {
+        BIGINT_UNSIGNED role_id PK
+        VARCHAR_40 role_code UK
+        VARCHAR_80 role_name UK
+        VARCHAR_255 description
+        TINYINT_1 can_manage_org
+        TINYINT_1 can_authorize_targets
+        TINYINT_1 can_launch_scans
+        TINYINT_1 can_manage_findings
+        TINYINT_1 can_view_audit_logs
+        DATETIME_6 created_at
+    }
+
+    users {
+        BIGINT_UNSIGNED user_id PK
+        VARCHAR_255 email UK
+        VARCHAR_150 full_name
+        VARCHAR_255 password_hash
+        TINYINT_1 is_active
+        TINYINT_1 is_platform_admin
+        DATETIME_6 last_login_at
+        DATETIME_6 created_at
+        DATETIME_6 updated_at
+    }
+
+    organization_memberships {
+        BIGINT_UNSIGNED membership_id PK
+        BIGINT_UNSIGNED organization_id FK "UK_org_user"
+        BIGINT_UNSIGNED user_id FK "UK_org_user"
+        BIGINT_UNSIGNED role_id FK
+        BIGINT_UNSIGNED invited_by_user_id FK "nullable"
+        VARCHAR_20 membership_status
+        DATETIME_6 joined_at
+        DATETIME_6 updated_at
+    }
+
+    audit_logs {
+        BIGINT_UNSIGNED audit_log_id PK
+        BIGINT_UNSIGNED organization_id FK "nullable"
+        BIGINT_UNSIGNED actor_user_id FK "nullable"
+        VARCHAR_60 action_type
+        VARCHAR_50 entity_type
+        BIGINT_UNSIGNED entity_id
+        VARCHAR_15 outcome
+        VARCHAR_45 source_ip
+        VARCHAR_255 user_agent
+        JSON details_json
+        DATETIME_6 created_at
+    }
+
+    organizations ||--o{ organization_memberships : "enrolls"
+    users ||--o{ organization_memberships : "holds"
+    user_roles ||--o{ organization_memberships : "grants"
+    users |o--o{ organization_memberships : "invites"
+    organizations |o--o{ audit_logs : "scopes"
+    users |o--o{ audit_logs : "performs"

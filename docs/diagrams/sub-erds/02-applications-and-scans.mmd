@@ -1,0 +1,84 @@
+erDiagram
+    organizations {
+        BIGINT_UNSIGNED organization_id PK
+        VARCHAR_150 organization_name
+    }
+
+    users {
+        BIGINT_UNSIGNED user_id PK
+        VARCHAR_255 email UK
+    }
+
+    applications {
+        BIGINT_UNSIGNED application_id PK
+        BIGINT_UNSIGNED organization_id FK "UK1, UK2"
+        BIGINT_UNSIGNED created_by_user_id FK "nullable"
+        VARCHAR_150 application_name "UK2"
+        VARCHAR_64 app_code "UK1"
+        TEXT description
+        VARCHAR_20 environment
+        VARCHAR_20 criticality
+        VARCHAR_20 lifecycle_status
+        DATETIME_6 created_at
+        DATETIME_6 updated_at
+    }
+
+    authorized_targets {
+        BIGINT_UNSIGNED target_id PK
+        BIGINT_UNSIGNED application_id FK "UK1"
+        BIGINT_UNSIGNED authorized_by_user_id FK
+        VARCHAR_512 base_url
+        VARCHAR_255 normalized_host "UK1"
+        SMALLINT_UNSIGNED port "UK1"
+        VARCHAR_10 protocol "UK1"
+        VARCHAR_255 scope_pattern "UK1"
+        VARCHAR_30 verification_method
+        VARCHAR_20 authorization_status
+        TINYINT_1 allow_private_ip
+        SMALLINT_UNSIGNED max_requests_per_sec
+        DATETIME_6 authorized_at
+        DATETIME_6 expires_at
+    }
+
+    scan_jobs {
+        BIGINT_UNSIGNED scan_id PK
+        BIGINT_UNSIGNED application_id FK
+        BIGINT_UNSIGNED target_id FK
+        BIGINT_UNSIGNED triggered_by_user_id FK
+        VARCHAR_30 scan_profile
+        TINYINT_1 run_webqila
+        TINYINT_1 run_domtrace
+        TINYINT_1 run_intelligence
+        VARCHAR_25 scan_status
+        TINYINT_UNSIGNED progress_percent
+        TINYINT_UNSIGNED max_concurrency
+        INT_UNSIGNED max_pages
+        DATETIME_6 queued_at
+        DATETIME_6 started_at
+        DATETIME_6 completed_at
+        DATETIME_6 cancelled_at
+    }
+
+    scan_module_runs {
+        BIGINT_UNSIGNED module_run_id PK
+        BIGINT_UNSIGNED scan_id FK "UK1"
+        VARCHAR_30 module_name "UK1"
+        VARCHAR_30 module_version
+        VARCHAR_25 run_status
+        INT_UNSIGNED items_discovered
+        INT_UNSIGNED tests_executed
+        INT_UNSIGNED findings_emitted
+        DATETIME_6 started_at
+        DATETIME_6 completed_at
+        INT_UNSIGNED duration_ms
+        JSON checkpoint_state
+    }
+
+    organizations ||--o{ applications : "owns"
+    users |o--o{ applications : "registers"
+    applications ||--o{ authorized_targets : "scopes"
+    users ||--o{ authorized_targets : "authorizes"
+    applications ||--o{ scan_jobs : "assessed_by"
+    authorized_targets ||--o{ scan_jobs : "targeted_by"
+    users ||--o{ scan_jobs : "triggers"
+    scan_jobs ||--|{ scan_module_runs : "executes"

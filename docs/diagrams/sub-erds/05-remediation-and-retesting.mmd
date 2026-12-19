@@ -1,0 +1,63 @@
+erDiagram
+    users {
+        BIGINT_UNSIGNED user_id PK
+        VARCHAR_255 email UK
+        VARCHAR_150 full_name
+    }
+
+    scan_jobs {
+        BIGINT_UNSIGNED scan_id PK
+        VARCHAR_30 scan_profile
+        VARCHAR_25 scan_status
+    }
+
+    test_executions {
+        BIGINT_UNSIGNED test_execution_id PK
+        VARCHAR_20 execution_status
+        DATETIME_6 executed_at
+    }
+
+    findings {
+        BIGINT_UNSIGNED finding_id PK
+        VARCHAR_255 title
+        VARCHAR_15 severity
+        VARCHAR_25 finding_status
+        DATETIME_6 resolved_at
+    }
+
+    remediation_tasks {
+        BIGINT_UNSIGNED task_id PK
+        BIGINT_UNSIGNED finding_id FK
+        BIGINT_UNSIGNED assigned_to_user_id FK "nullable"
+        BIGINT_UNSIGNED created_by_user_id FK
+        VARCHAR_200 title
+        TEXT description
+        VARCHAR_15 priority
+        VARCHAR_25 task_status
+        DATE due_date
+        DATETIME_6 completed_at
+        TEXT resolution_notes
+    }
+
+    retest_results {
+        BIGINT_UNSIGNED retest_id PK
+        BIGINT_UNSIGNED finding_id FK
+        BIGINT_UNSIGNED remediation_task_id FK "nullable"
+        BIGINT_UNSIGNED retest_scan_id FK
+        BIGINT_UNSIGNED test_execution_id FK "nullable"
+        BIGINT_UNSIGNED requested_by_user_id FK
+        VARCHAR_25 retest_outcome
+        VARCHAR_25 previous_finding_status
+        VARCHAR_25 new_finding_status
+        TEXT evidence_comparison_notes
+        DATETIME_6 retested_at
+    }
+
+    findings ||--o{ remediation_tasks : "tracked_by"
+    users |o--o{ remediation_tasks : "assigned_to"
+    users ||--o{ remediation_tasks : "created_by"
+    findings ||--o{ retest_results : "verified_by"
+    remediation_tasks |o--o{ retest_results : "triggers"
+    scan_jobs ||--o{ retest_results : "executes"
+    test_executions |o--o{ retest_results : "evidences"
+    users ||--o{ retest_results : "requests"

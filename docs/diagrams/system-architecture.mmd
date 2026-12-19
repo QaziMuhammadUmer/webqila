@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph AWS["AWS EC2 (Amazon Linux 2023 · 2 GB RAM · Nginx)"]
+        UI["React + TypeScript + Vite SPA<br/>(Static Production Build)"]
+    end
+
+    subgraph OCI_VM["OCI Compute (Ampere A1 · 2 OCPU · 12 GB RAM)"]
+        API["FastAPI Backend<br/>/api/v1/* (Pydantic + SQLAlchemy 2.x)"]
+        WRK["Background Scan Worker<br/>(Bounded Concurrency)"]
+        WS["WebQila<br/>(HTTP Crawler & Safe Detectors)"]
+        DT["DOMTrace<br/>(AST + Dataflow + Deps + 1x Playwright)"]
+        INTEL["Unified Vulnerability Intelligence Engine<br/>(Normalize · Deduplicate · Correlate · Score)"]
+    end
+
+    subgraph OCI_DB["OCI Managed Service (Private VCN · TLS · No Public 3306)"]
+        DB[("OCI MySQL HeatWave<br/>27 Normalized Tables (3NF)<br/>InnoDB · utf8mb4_0900_ai_ci")]
+    end
+
+    TARGET["Authorized Target Web App<br/>(e.g., OWASP Juice Shop Lab)"]
+
+    UI -- "HTTPS REST + JWT" --> API
+    API -- "Read / Write SQL (Pooled TLS)" --> DB
+    API -- "Enqueue Scan Job" --> DB
+    WRK -- "Poll & Claim Job" --> DB
+    WRK --> WS
+    WRK --> DT
+    WS -- "Rate-Limited Scoped HTTP" --> TARGET
+    DT -- "Scoped Asset Fetch / 1x Browser" --> TARGET
+    WS -- "Raw Findings & Evidence" --> INTEL
+    DT -- "AST / Dep / DOM Findings" --> INTEL
+    INTEL -- "Persist Deduplicated Findings & Correlations" --> DB
+    WRK -- "Update Module Progress & Audit Logs" --> DB

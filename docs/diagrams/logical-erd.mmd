@@ -1,0 +1,456 @@
+erDiagram
+    ORGANIZATIONS {
+        id organization_id PK
+        string organization_name
+        string slug UK
+        string industry
+        string contact_email
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    USER_ROLES {
+        id role_id PK
+        string role_code UK
+        string role_name UK
+        string description
+        boolean can_manage_org
+        boolean can_authorize_targets
+        boolean can_launch_scans
+        boolean can_manage_findings
+        boolean can_view_audit_logs
+        datetime created_at
+    }
+
+    USERS {
+        id user_id PK
+        string email UK
+        string full_name
+        string password_hash
+        boolean is_active
+        boolean is_platform_admin
+        datetime last_login_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    ORGANIZATION_MEMBERSHIPS {
+        id membership_id PK
+        id organization_id FK "UK_org_user"
+        id user_id FK "UK_org_user"
+        id role_id FK
+        id invited_by_user_id FK "nullable"
+        string membership_status
+        datetime joined_at
+        datetime updated_at
+    }
+
+    APPLICATIONS {
+        id application_id PK
+        id organization_id FK "UK_org_code, UK_org_name"
+        id created_by_user_id FK "nullable"
+        string application_name "UK_org_name"
+        string app_code "UK_org_code"
+        text description
+        string environment
+        string criticality
+        string lifecycle_status
+        datetime created_at
+        datetime updated_at
+    }
+
+    AUTHORIZED_TARGETS {
+        id target_id PK
+        id application_id FK "UK_target_scope"
+        id authorized_by_user_id FK
+        string base_url
+        string normalized_host "UK_target_scope"
+        int port "UK_target_scope"
+        string protocol "UK_target_scope"
+        string scope_pattern "UK_target_scope"
+        string verification_method
+        string authorization_status
+        boolean allow_private_ip
+        int max_requests_per_sec
+        datetime authorized_at
+        datetime expires_at
+        text notes
+        datetime created_at
+        datetime updated_at
+    }
+
+    SCAN_JOBS {
+        id scan_id PK
+        id application_id FK
+        id target_id FK
+        id triggered_by_user_id FK
+        string scan_profile
+        boolean run_webqila
+        boolean run_domtrace
+        boolean run_intelligence
+        string scan_status
+        int progress_percent
+        int max_concurrency
+        int max_pages
+        datetime queued_at
+        datetime started_at
+        datetime completed_at
+        datetime cancelled_at
+        text error_summary
+        datetime created_at
+        datetime updated_at
+    }
+
+    SCAN_MODULE_RUNS {
+        id module_run_id PK
+        id scan_id FK "UK_scan_module"
+        string module_name "UK_scan_module"
+        string module_version
+        string run_status
+        int items_discovered
+        int tests_executed
+        int findings_emitted
+        datetime started_at
+        datetime completed_at
+        int duration_ms
+        text error_message
+        json checkpoint_state
+        datetime created_at
+        datetime updated_at
+    }
+
+    WEB_PAGES {
+        id page_id PK
+        id application_id FK "UK_app_urlhash"
+        id discovered_in_scan_id FK "nullable"
+        id last_seen_scan_id FK "nullable"
+        string url
+        hash url_hash "UK_app_urlhash"
+        string page_title
+        int http_status
+        string content_type
+        int content_length
+        int crawl_depth
+        string discovery_source
+        boolean has_forms
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+
+    ENDPOINTS {
+        id endpoint_id PK
+        id application_id FK "UK_app_ephash"
+        id page_id FK "nullable"
+        id discovered_in_scan_id FK "nullable"
+        id last_seen_scan_id FK "nullable"
+        string http_method
+        string normalized_path
+        string full_url
+        hash endpoint_hash "UK_app_ephash"
+        string endpoint_type
+        boolean auth_required
+        int last_http_status
+        string response_content_type
+        string discovery_source
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+
+    PARAMETERS {
+        id parameter_id PK
+        id endpoint_id FK "UK_ep_loc_name"
+        string param_name "UK_ep_loc_name"
+        string param_location "UK_ep_loc_name"
+        string inferred_data_type
+        boolean is_sensitive
+        boolean is_required
+        string sample_value_redacted
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+
+    JS_ASSETS {
+        id js_asset_id PK
+        id application_id FK "UK_app_jshash"
+        id page_id FK "nullable"
+        id discovered_in_scan_id FK "nullable"
+        id last_seen_scan_id FK "nullable"
+        string asset_url
+        hash url_hash "UK_app_jshash"
+        string asset_kind
+        boolean is_third_party
+        boolean has_source_map
+        string source_map_url
+        hash sha256_digest
+        int byte_size
+        string sri_integrity
+        string ast_parse_status
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+
+    JS_ASSET_ENDPOINTS {
+        id js_endpoint_ref_id PK
+        id js_asset_id FK "UK_js_ep_ref"
+        id endpoint_id FK "UK_js_ep_ref"
+        id scan_id FK "nullable"
+        string reference_type "UK_js_ep_ref"
+        int source_line
+        int source_column
+        decimal confidence_score
+        string evidence_snippet
+        datetime created_at
+    }
+
+    VULNERABILITY_ADVISORIES {
+        id advisory_id PK
+        string external_advisory_code UK
+        string ecosystem
+        string package_name
+        string advisory_source
+        string affected_version_range
+        string remediation_version
+        string severity
+        decimal cvss_base_score
+        string summary
+        datetime published_at
+        datetime cached_at
+    }
+
+    DEPENDENCIES {
+        id dependency_id PK
+        id js_asset_id FK "UK_js_pkg_ver"
+        string ecosystem "UK_js_pkg_ver"
+        string package_name "UK_js_pkg_ver"
+        string detected_version "UK_js_pkg_ver"
+        string manifest_source
+        boolean is_direct
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+
+    DEPENDENCY_ADVISORIES {
+        id dependency_id PK, FK
+        id advisory_id PK, FK
+        decimal match_confidence
+        string match_method
+        datetime matched_at
+    }
+
+    TEST_CASES {
+        id test_case_id PK
+        string detector_code UK
+        string scanner_engine
+        string vulnerability_category
+        string cwe_id
+        string owasp_category
+        string test_name
+        text description
+        string default_severity
+        boolean is_active_probe
+        boolean is_enabled
+        text remediation_template
+        string version
+        datetime created_at
+        datetime updated_at
+    }
+
+    TEST_EXECUTIONS {
+        id test_execution_id PK
+        id module_run_id FK
+        id test_case_id FK
+        id endpoint_id FK "nullable"
+        id js_asset_id FK "nullable"
+        id parameter_id FK "nullable"
+        id dependency_id FK "nullable"
+        string execution_status
+        string payload_summary
+        datetime executed_at
+        int duration_ms
+        string error_detail
+    }
+
+    FINDINGS {
+        id finding_id PK
+        id application_id FK "UK_app_fingerprint"
+        id test_case_id FK
+        id primary_module_run_id FK "nullable"
+        hash fingerprint "UK_app_fingerprint"
+        string title
+        text description
+        string severity
+        string confidence
+        decimal confidence_score
+        decimal risk_score
+        string finding_status
+        text remediation_guidance
+        datetime first_detected_at
+        datetime last_detected_at
+        datetime resolved_at
+        datetime updated_at
+    }
+
+    FINDING_OCCURRENCES {
+        id occurrence_id PK
+        id finding_id FK "UK_finding_exec"
+        id test_execution_id FK "UK_finding_exec"
+        id module_run_id FK
+        boolean is_duplicate
+        string raw_severity
+        decimal raw_confidence_score
+        datetime detected_at
+    }
+
+    FINDING_ENDPOINTS {
+        id finding_id PK, FK
+        id endpoint_id PK, FK
+        id parameter_id FK "nullable"
+        string impact_role
+        datetime created_at
+    }
+
+    FINDING_JS_ASSETS {
+        id finding_id PK, FK
+        id js_asset_id PK, FK
+        string source_location
+        string sink_location
+        string function_context
+        string impact_role
+        datetime created_at
+    }
+
+    FINDING_EVIDENCE {
+        id evidence_id PK
+        id finding_id FK
+        id test_execution_id FK "nullable"
+        string evidence_type
+        string title
+        text content_sanitized
+        hash content_hash
+        string file_location
+        int line_number
+        int column_number
+        json metadata_json
+        datetime captured_at
+    }
+
+    FINDING_RELATIONSHIPS {
+        id relationship_id PK
+        id source_finding_id FK "UK_rel_triple"
+        id target_finding_id FK "UK_rel_triple"
+        string relationship_type "UK_rel_triple"
+        decimal confidence_score
+        string correlation_rule
+        text rationale
+        json supporting_evidence
+        id created_in_scan_id FK "nullable"
+        datetime created_at
+    }
+
+    REMEDIATION_TASKS {
+        id task_id PK
+        id finding_id FK
+        id assigned_to_user_id FK "nullable"
+        id created_by_user_id FK
+        string title
+        text description
+        string priority
+        string task_status
+        date due_date
+        datetime completed_at
+        text resolution_notes
+        datetime created_at
+        datetime updated_at
+    }
+
+    RETEST_RESULTS {
+        id retest_id PK
+        id finding_id FK
+        id remediation_task_id FK "nullable"
+        id retest_scan_id FK
+        id test_execution_id FK "nullable"
+        id requested_by_user_id FK
+        string retest_outcome
+        string previous_finding_status
+        string new_finding_status
+        text evidence_comparison_notes
+        datetime retested_at
+    }
+
+    AUDIT_LOGS {
+        id audit_log_id PK
+        id organization_id FK "nullable"
+        id actor_user_id FK "nullable"
+        string action_type
+        string entity_type
+        id entity_id
+        string outcome
+        string source_ip
+        string user_agent
+        json details_json
+        datetime created_at
+    }
+
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERSHIPS : "enrolls"
+    USERS ||--o{ ORGANIZATION_MEMBERSHIPS : "member"
+    USER_ROLES ||--o{ ORGANIZATION_MEMBERSHIPS : "assigns_role"
+    USERS |o--o{ ORGANIZATION_MEMBERSHIPS : "invited_by"
+    ORGANIZATIONS ||--o{ APPLICATIONS : "owns"
+    USERS |o--o{ APPLICATIONS : "created_by"
+    APPLICATIONS ||--o{ AUTHORIZED_TARGETS : "allows"
+    USERS ||--o{ AUTHORIZED_TARGETS : "authorized_by"
+    APPLICATIONS ||--o{ SCAN_JOBS : "scanned_by"
+    AUTHORIZED_TARGETS ||--o{ SCAN_JOBS : "target_of"
+    USERS ||--o{ SCAN_JOBS : "triggered_by"
+    SCAN_JOBS ||--|{ SCAN_MODULE_RUNS : "contains"
+    APPLICATIONS ||--o{ WEB_PAGES : "contains"
+    SCAN_JOBS |o--o{ WEB_PAGES : "discovered_in"
+    SCAN_JOBS |o--o{ WEB_PAGES : "last_seen_in"
+    APPLICATIONS ||--o{ ENDPOINTS : "exposes"
+    WEB_PAGES |o--o{ ENDPOINTS : "hosts"
+    SCAN_JOBS |o--o{ ENDPOINTS : "discovered_in"
+    SCAN_JOBS |o--o{ ENDPOINTS : "last_seen_in"
+    ENDPOINTS ||--o{ PARAMETERS : "accepts"
+    APPLICATIONS ||--o{ JS_ASSETS : "serves"
+    WEB_PAGES |o--o{ JS_ASSETS : "loads"
+    SCAN_JOBS |o--o{ JS_ASSETS : "discovered_in"
+    SCAN_JOBS |o--o{ JS_ASSETS : "last_seen_in"
+    JS_ASSETS ||--o{ JS_ASSET_ENDPOINTS : "calls"
+    ENDPOINTS ||--o{ JS_ASSET_ENDPOINTS : "called_by"
+    SCAN_JOBS |o--o{ JS_ASSET_ENDPOINTS : "observed_in"
+    JS_ASSETS ||--o{ DEPENDENCIES : "contains"
+    DEPENDENCIES ||--o{ DEPENDENCY_ADVISORIES : "matches"
+    VULNERABILITY_ADVISORIES ||--o{ DEPENDENCY_ADVISORIES : "applies_to"
+    TEST_CASES ||--o{ TEST_EXECUTIONS : "defines"
+    SCAN_MODULE_RUNS ||--o{ TEST_EXECUTIONS : "executes"
+    ENDPOINTS |o--o{ TEST_EXECUTIONS : "targets_ep"
+    JS_ASSETS |o--o{ TEST_EXECUTIONS : "targets_js"
+    PARAMETERS |o--o{ TEST_EXECUTIONS : "targets_param"
+    DEPENDENCIES |o--o{ TEST_EXECUTIONS : "targets_dep"
+    APPLICATIONS ||--o{ FINDINGS : "has"
+    TEST_CASES ||--o{ FINDINGS : "classified_by"
+    SCAN_MODULE_RUNS |o--o{ FINDINGS : "primary_run"
+    FINDINGS ||--|{ FINDING_OCCURRENCES : "detected_in"
+    TEST_EXECUTIONS ||--o{ FINDING_OCCURRENCES : "produces"
+    SCAN_MODULE_RUNS ||--o{ FINDING_OCCURRENCES : "attributes"
+    FINDINGS ||--o{ FINDING_ENDPOINTS : "links_ep"
+    ENDPOINTS ||--o{ FINDING_ENDPOINTS : "affected_by"
+    PARAMETERS |o--o{ FINDING_ENDPOINTS : "via_param"
+    FINDINGS ||--o{ FINDING_JS_ASSETS : "links_js"
+    JS_ASSETS ||--o{ FINDING_JS_ASSETS : "affected_by"
+    FINDINGS ||--o{ FINDING_EVIDENCE : "evidenced_by"
+    TEST_EXECUTIONS |o--o{ FINDING_EVIDENCE : "generated_by"
+    FINDINGS ||--o{ FINDING_RELATIONSHIPS : "source_finding"
+    FINDINGS ||--o{ FINDING_RELATIONSHIPS : "target_finding"
+    SCAN_JOBS |o--o{ FINDING_RELATIONSHIPS : "linked_in"
+    FINDINGS ||--o{ REMEDIATION_TASKS : "remediated_by"
+    USERS |o--o{ REMEDIATION_TASKS : "assigned_to"
+    USERS ||--o{ REMEDIATION_TASKS : "created_by"
+    FINDINGS ||--o{ RETEST_RESULTS : "retested_by"
+    REMEDIATION_TASKS |o--o{ RETEST_RESULTS : "verified_for"
+    SCAN_JOBS ||--o{ RETEST_RESULTS : "run_via"
+    TEST_EXECUTIONS |o--o{ RETEST_RESULTS : "confirmed_by"
+    USERS ||--o{ RETEST_RESULTS : "requested_by"
+    ORGANIZATIONS |o--o{ AUDIT_LOGS : "context"
+    USERS |o--o{ AUDIT_LOGS : "actor"

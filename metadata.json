@@ -1,0 +1,6 @@
+{
+  "name": "WebQila",
+  "description": "WebQila — Your Website. Your Fortress. Your Protection. Web Application Security Assessment Platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
