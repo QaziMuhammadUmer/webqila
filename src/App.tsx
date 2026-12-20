@@ -310,6 +310,7 @@ export default function App() {
         organization_id: orgId,
         target_name: targetName.trim(),
         base_url: targetUrl.trim(),
+        allow_private_ip: true,
         environment: targetEnv,
         scope_pattern: targetScope.trim() || '/*',
       });

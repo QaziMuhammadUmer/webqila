@@ -148,6 +148,7 @@ export const webqilaApi = {
       organization_id: number;
       target_name: string;
       base_url: string;
+      allow_private_ip: boolean;
       environment: TargetRecord['environment'];
       scope_pattern?: string;
       max_requests_per_sec?: number;
